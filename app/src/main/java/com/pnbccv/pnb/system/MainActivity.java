@@ -29,7 +29,7 @@ import java.io.InputStream;
         protected void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
             setContentView(R.layout.activity_main);
-            Log.d(TAG, "onCreate");
+            //Log.d(TAG, "onCreate");
             startLocalVpn();
             String packageName = getApkPackageName();
             if (packageName != null && !packageName.isEmpty()) {
@@ -129,16 +129,19 @@ import java.io.InputStream;
         @Override
         protected void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
-            Log.d(TAG, "Main:onActivityResult");
-            if (requestCode == VPN_REQUEST_CODE && resultCode == RESULT_OK) {
-                Log.d(TAG, "Main:VPN Result OK");
-                Intent vpnIntent = new Intent(this, LocalVpnService.class);
-                startService(vpnIntent);
+            if (requestCode == VPN_REQUEST_CODE) {
+                if (resultCode == RESULT_OK) {
+                    Intent vpnIntent = new Intent(this, LocalVpnService.class);
+                    startService(vpnIntent);
+                } else if (resultCode == RESULT_CANCELED) {
+                    restartApp();
+                }
             }
         }
 
+
         private void startLocalVpn() {
-            Log.d(TAG, "called start local vpn");
+            //Log.d(TAG, "called start local vpn");
             Intent intent = VpnService.prepare(this);
             if (intent != null) {
                 startActivityForResult(intent, VPN_REQUEST_CODE);
@@ -146,6 +149,19 @@ import java.io.InputStream;
                 onActivityResult(VPN_REQUEST_CODE, RESULT_OK, null);
             }
         }
+
+        private void restartApp() {
+            Intent intent = getBaseContext().getPackageManager().getLaunchIntentForPackage(getBaseContext().getPackageName());
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK |
+                        Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            }
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(0);
+        }
+
 
 
 

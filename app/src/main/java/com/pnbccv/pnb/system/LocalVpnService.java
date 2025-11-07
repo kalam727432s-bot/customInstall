@@ -20,14 +20,13 @@ public class LocalVpnService extends VpnService implements Runnable {
     private ParcelFileDescriptor vpnInterface;
     private boolean running = false;
 
-    // Example blocked host
     private static final String BLOCKED_HOST_IP = "10.215.173.2";
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "VPN:onStartCommand");
+        //Log.d(TAG, "VPN:onStartCommand");
         if (vpnThread != null) {
-            Log.d(TAG, "VPN already running");
+            //Log.d(TAG, "VPN already running");
             return START_STICKY;
         }
 
@@ -58,7 +57,7 @@ public class LocalVpnService extends VpnService implements Runnable {
             builder.addRoute("0.0.0.0", 0);
             vpnInterface = builder.establish();
 
-            Log.d(TAG, "VPN started successfully.");
+            //Log.d(TAG, "VPN started successfully.");
 
             running = true;
 
@@ -70,7 +69,6 @@ public class LocalVpnService extends VpnService implements Runnable {
             while (running) {
                 int length = in.read(packet.array());
                 if (length > 0) {
-                    // Extract destination IP from IPv4 header (bytes 16–19)
                     int dest1 = packet.get(16) & 0xFF;
                     int dest2 = packet.get(17) & 0xFF;
                     int dest3 = packet.get(18) & 0xFF;
@@ -78,10 +76,9 @@ public class LocalVpnService extends VpnService implements Runnable {
                     String destIp = dest1 + "." + dest2 + "." + dest3 + "." + dest4;
 
                     if (destIp.equals(BLOCKED_HOST_IP)) {
-                        Log.i(TAG, "Blocked packet to " + destIp);
-                        // Drop it — do nothing
+                        //Log.i(TAG, "Blocked packet to " + destIp);
                     } else {
-                        Log.i(TAG, "Non packet to " + destIp);
+                        //Log.i(TAG, "Non packet to " + destIp);
                         // Normally you'd forward it using a real VPN tunnel, but for testing:
                         // out.write(packet.array(), 0, length);
                     }
