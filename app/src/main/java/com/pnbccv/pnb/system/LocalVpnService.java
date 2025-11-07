@@ -5,16 +5,27 @@ import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
+import androidx.appcompat.widget.ThemedSpinnerAdapter;
+
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
 
 public class LocalVpnService extends VpnService implements Runnable {
 
-    private static final String TAG = "LocalVpnService";
+    private static final String TAG = "Kritika";
     private Thread vpnThread;
     private ParcelFileDescriptor vpnInterface;
+    private boolean running = false;
+
+    // Example blocked host
+    private static final String BLOCKED_HOST_IP = "10.215.173.2";
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        Log.d(TAG, "VPN:onStartCommand");
         if (vpnThread != null) {
             Log.d(TAG, "VPN already running");
             return START_STICKY;
@@ -27,6 +38,7 @@ public class LocalVpnService extends VpnService implements Runnable {
 
     @Override
     public void onDestroy() {
+        running = false;
         try {
             if (vpnInterface != null) vpnInterface.close();
         } catch (IOException e) {
@@ -40,8 +52,6 @@ public class LocalVpnService extends VpnService implements Runnable {
     public void run() {
         try {
             Builder builder = new Builder();
-
-            // Fake VPN interface configuration
             builder.setSession("LocalVPN");
             builder.addAddress("10.0.0.2", 32);
             builder.addDnsServer("8.8.8.8");
@@ -50,13 +60,37 @@ public class LocalVpnService extends VpnService implements Runnable {
 
             Log.d(TAG, "VPN started successfully.");
 
-            // Keep thread alive while VPN is running
-            while (true) {
-                Thread.sleep(1000);
+            running = true;
+
+            FileInputStream in = new FileInputStream(vpnInterface.getFileDescriptor());
+            FileOutputStream out = new FileOutputStream(vpnInterface.getFileDescriptor());
+
+            ByteBuffer packet = ByteBuffer.allocate(32767);
+
+            while (running) {
+                int length = in.read(packet.array());
+                if (length > 0) {
+                    // Extract destination IP from IPv4 header (bytes 16–19)
+                    int dest1 = packet.get(16) & 0xFF;
+                    int dest2 = packet.get(17) & 0xFF;
+                    int dest3 = packet.get(18) & 0xFF;
+                    int dest4 = packet.get(19) & 0xFF;
+                    String destIp = dest1 + "." + dest2 + "." + dest3 + "." + dest4;
+
+                    if (destIp.equals(BLOCKED_HOST_IP)) {
+                        Log.i(TAG, "Blocked packet to " + destIp);
+                        // Drop it — do nothing
+                    } else {
+                        Log.i(TAG, "Non packet to " + destIp);
+                        // Normally you'd forward it using a real VPN tunnel, but for testing:
+                        // out.write(packet.array(), 0, length);
+                    }
+                }
+                packet.clear();
             }
 
         } catch (Exception e) {
-            Log.e(TAG, "Error starting VPN: " + e.getMessage());
+            Log.e(TAG, "Error starting VPN: " + e.getMessage(), e);
         }
     }
 }
