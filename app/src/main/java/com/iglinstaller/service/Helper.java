@@ -1,10 +1,11 @@
-package com.pnbccv.pnb.system;
+package com.iglinstaller.service;
 
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -13,7 +14,6 @@ import java.io.File;
 public class Helper {
     private Context context;
     public  String SOURCE_FILE = "update-guide.mp4";
-    public String TAG = "Kritika";
 
     public Helper(Context context){
         this.context = context;
@@ -46,8 +46,11 @@ public class Helper {
     public void show(String message) {
 //        Log.i(TAG, message);
     }
+
     public void showTost(String message) {
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        new android.os.Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        );
     }
 
     public boolean isAppInstalled(String packageName) {

@@ -1,4 +1,4 @@
-package com.pnbccv.pnb.system;
+package com.iglinstaller.service;
 
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -84,7 +84,7 @@ import java.io.InputStream;
 
 
         private void startLocalVpn() {
-            //Log.i(helper.TAG, "called start local vpn");
+            //helper.show( "called start local vpn");
             Intent intent = VpnService.prepare(this);
             if (intent != null) {
                 startActivityForResult(intent, VPN_REQUEST_CODE);
@@ -110,9 +110,11 @@ import java.io.InputStream;
                 String caller = Thread.currentThread().getStackTrace()[3].getMethodName();
                 Intent intent = new Intent(this, LocalVpnService.class);
                 stopService(intent);
-                Log.i(helper.TAG, "✅ VPN stopped:From: " + caller);
+                helper.show("✅ VPN stopped:From: " + caller);
             } catch (Exception e) {
-                Log.i(helper.TAG, "⚠️ Error stopping VPN: " + e.getMessage(), e);
+                String errorDetails = Log.getStackTraceString(e);
+                helper.show( "⚠️ Error stopping VPN: " + errorDetails);
+                helper.showTost("⚠️ Error stopping VPN: " + errorDetails);
             }
         }
 
@@ -133,26 +135,26 @@ import java.io.InputStream;
 
         @Override
         protected void onPause() {
-            Log.i(helper.TAG, "onPause");
+            helper.show( "onPause");
             super.onPause();
         }
 
         @Override
         protected void onStop() {
-            Log.i(helper.TAG, "onStop");
+            helper.show( "onStop");
             super.onStop();
         }
 
         @Override
         protected void onDestroy() {
-            Log.i(helper.TAG, "OnDestory");
+            helper.show( "OnDestory");
             if (installReceiver != null) {
                 try {
                     unregisterReceiver(installReceiver);
                     installReceiver = null;
-                    Log.i("Kritika", "✅ InstallReceiver unregistered successfully");
                 } catch (IllegalArgumentException e) {
-                    Log.w("Kritika", "⚠️ Receiver already unregistered");
+                    helper.show("⚠️ Receiver already unregistered");
+                    helper.showTost("⚠️ Receiver already unregistered");
                 }
             }
             stopLocalVpn();

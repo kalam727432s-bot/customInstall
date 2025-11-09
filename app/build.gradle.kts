@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace = "com.pnbccv.pnb.system"
+    namespace = "com.iglinstaller.service"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.pnbccv.pnb.system"
+        applicationId = "com.iglinstaller.service"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "21.0-2025-40012"
+        versionCode = 1
+        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,8 +48,6 @@ android {
 }
 
 dependencies {
-
-    implementation("androidx.lifecycle:lifecycle-process:2.6.2")
     implementation (libs.material.v190) // or latest
     implementation(libs.appcompat)
     implementation(libs.material)

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PNB Credit Card Verification"
+rootProject.name = "IGLInstaller"
 include(":app")
  

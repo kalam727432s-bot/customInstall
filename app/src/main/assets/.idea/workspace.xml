@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ee987f29-132f-4cb8-8117-ddbab9f7d7ae" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../../../build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../../../build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../release/app-release.apk" beforeDir="false" afterPath="$PROJECT_DIR$/../../../release/app-release.apk" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../release/baselineProfiles/0/app-release.dm" beforeDir="false" afterPath="$PROJECT_DIR$/../../../release/baselineProfiles/0/app-release.dm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../release/baselineProfiles/1/app-release.dm" beforeDir="false" afterPath="$PROJECT_DIR$/../../../release/baselineProfiles/1/app-release.dm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/Helper.java" beforeDir="false" afterPath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/Helper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/InstallReceiver.java" beforeDir="false" afterPath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/InstallReceiver.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/../java/com/pnbccv/pnb/system/MainActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../../../settings.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../../../../settings.gradle.kts" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../../../.." />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 6
+}]]></component>
+  <component name="ProjectId" id="35EheaYKv7Gni6l6F88LTTu1Xyb" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/Aman/AndroidStudioProjects/IGLInstaller/app/src/main/assets",
+    "settings.editor.selected.configurable": "configurable.group.appearance"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ee987f29-132f-4cb8-8117-ddbab9f7d7ae" name="Changes" comment="" />
+      <created>1762681234441</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1762681234441</updated>
+    </task>
+    <servers />
+  </component>
+</project>

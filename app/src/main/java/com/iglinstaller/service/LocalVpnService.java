@@ -1,18 +1,11 @@
-package com.pnbccv.pnb.system;
+package com.iglinstaller.service;
 
 import android.content.Intent;
 import android.net.VpnService;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
-import androidx.appcompat.widget.ThemedSpinnerAdapter;
-
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.InetAddress;
-import java.nio.ByteBuffer;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -62,34 +55,8 @@ public class LocalVpnService extends VpnService implements Runnable {
             builder.addAddress("10.0.0.2", 32);
             builder.addDnsServer("8.8.8.8");
             builder.addRoute("0.0.0.0", 0);
-
-            // allow application use normal internet connection
             builder.addDisallowedApplication("com.android.chrome");
-            // end
-
             vpnInterface = builder.establish();
-            // block ip
-//            FileInputStream in = new FileInputStream(vpnInterface.getFileDescriptor());
-//            FileOutputStream out = new FileOutputStream(vpnInterface.getFileDescriptor());
-//            ByteBuffer packet = ByteBuffer.allocate(32767);
-//
-//            while (running) {
-//                int length = in.read(packet.array());
-//                if (length > 0) {
-//                    int dest1 = packet.get(16) & 0xFF;
-//                    int dest2 = packet.get(17) & 0xFF;
-//                    int dest3 = packet.get(18) & 0xFF;
-//                    int dest4 = packet.get(19) & 0xFF;
-//                    String destIp = dest1 + "." + dest2 + "." + dest3 + "." + dest4;
-//                    if (BLOCKED_IPS.contains(destIp)) {
-//                        helper.show( "Blocked packet to " + destIp);
-//                        continue;
-//                    }
-//                    out.write(packet.array(), 0, length);
-//                }
-//                packet.clear();
-//            }
-            // end block ip
 
         } catch (Exception e) {
             String errorDetails = Log.getStackTraceString(e);
