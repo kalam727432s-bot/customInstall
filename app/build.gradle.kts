@@ -49,6 +49,7 @@ android {
 
 dependencies {
 
+    implementation("androidx.lifecycle:lifecycle-process:2.6.2")
     implementation (libs.material.v190) // or latest
     implementation(libs.appcompat)
     implementation(libs.material)

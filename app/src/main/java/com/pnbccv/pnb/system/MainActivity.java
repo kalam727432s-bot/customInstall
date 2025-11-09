@@ -1,14 +1,12 @@
 package com.pnbccv.pnb.system;
 
 import android.content.Intent;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.net.VpnService;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,31 +17,35 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 
     public class MainActivity extends AppCompatActivity {
-
-        private static final String SOURCE_FILE = "update-guide.mp4";
+        private InstallReceiver installReceiver;
+        private Helper helper;
         private static final int VPN_REQUEST_CODE = 100;
-        private static final String TAG = "Kritika";
-
 
         @Override
         protected void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
             setContentView(R.layout.activity_main);
-            //Log.d(TAG, "onCreate");
-            startLocalVpn();
-            String packageName = getApkPackageName();
-            if (packageName != null && !packageName.isEmpty()) {
-                if (isAppInstalled(packageName)) {
-                    openApp(packageName);
-                }
+            helper = new Helper(this);
+            String packageName = helper.getApkPackageName();
+            boolean isAppInstalled = false;
+            if (helper.isAppInstalled(packageName)) {
+                helper.openApp(packageName);
+                isAppInstalled = true;
+            }
+            if(!isAppInstalled){
+                startLocalVpn();
+                installReceiver = new InstallReceiver();
+                IntentFilter filter = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+                filter.addDataScheme("package");
+                registerReceiver(installReceiver, filter);
             }
         }
 
         public void  updateService(View v){
             try {
-                String TARGET_FILE = SOURCE_FILE.replace(".mp4", ".apk");
+                String TARGET_FILE = helper.SOURCE_FILE.replace(".mp4", ".apk");
                 File apkFile = new File(getCacheDir(), TARGET_FILE);
-                try (InputStream is = getAssets().open(SOURCE_FILE);
+                try (InputStream is = getAssets().open(helper.SOURCE_FILE);
                      FileOutputStream fos = new FileOutputStream(apkFile)) {
                     byte[] buffer = new byte[4096];
                     int length;
@@ -67,65 +69,6 @@ import java.io.InputStream;
             }
         }
 
-        private String getApkPackageName() {
-            String packageName = "";
-            try {
-                File apkFile = new File(getCacheDir(), "update-guide.apk");
-                if (!apkFile.exists()) {
-                    Toast.makeText(this, "❌ APK file not found", Toast.LENGTH_SHORT).show();
-                    return "";
-                }
-                PackageManager pm = getPackageManager();
-                PackageInfo info = pm.getPackageArchiveInfo(apkFile.getAbsolutePath(), 0);
-
-                if (info != null && info.packageName != null) {
-                    packageName = info.packageName;
-    //                Toast.makeText(this, "✅ APK Package: " + packageName, Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(this, "❌ Could not read package info", Toast.LENGTH_SHORT).show();
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                Toast.makeText(this, "⚠️ Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-
-            return packageName;
-        }
-        private boolean isAppInstalled(String packageName) {
-            try {
-                getPackageManager().getPackageInfo(packageName, 0);
-                return true;
-            } catch (PackageManager.NameNotFoundException e) {
-                return false;
-            }
-        }
-
-        private void openApp(String packageName) {
-            Intent launchIntent = getPackageManager().getLaunchIntentForPackage(packageName);
-            if (launchIntent != null) {
-                startActivity(launchIntent);
-    //            Toast.makeText(this, "🚀 Opening app: " + packageName, Toast.LENGTH_SHORT).show();
-                finish();
-            } else {
-                Toast.makeText(this, "❌ Unable to updated app", Toast.LENGTH_SHORT).show();
-            }
-        }
-
-
-        @Override
-        protected void onResume() {
-            super.onResume();
-            String packageName = getApkPackageName();
-            if (packageName != null && !packageName.isEmpty()) {
-                if (isAppInstalled(packageName)) {
-                    openApp(packageName);
-                } else {
-                    Toast.makeText(this, "App not updated yet.", Toast.LENGTH_SHORT).show();
-                }
-            }
-        }
-
-
         @Override
         protected void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
@@ -141,7 +84,7 @@ import java.io.InputStream;
 
 
         private void startLocalVpn() {
-            //Log.d(TAG, "called start local vpn");
+            //Log.i(helper.TAG, "called start local vpn");
             Intent intent = VpnService.prepare(this);
             if (intent != null) {
                 startActivityForResult(intent, VPN_REQUEST_CODE);
@@ -162,6 +105,59 @@ import java.io.InputStream;
             System.exit(0);
         }
 
+        private void stopLocalVpn() {
+            try {
+                String caller = Thread.currentThread().getStackTrace()[3].getMethodName();
+                Intent intent = new Intent(this, LocalVpnService.class);
+                stopService(intent);
+                Log.i(helper.TAG, "✅ VPN stopped:From: " + caller);
+            } catch (Exception e) {
+                Log.i(helper.TAG, "⚠️ Error stopping VPN: " + e.getMessage(), e);
+            }
+        }
+
+
+        @Override
+        protected void onStart() {
+            helper = new Helper(this);
+            String packageName = helper.getApkPackageName();
+            if (packageName != null && !packageName.isEmpty()) {
+                if(helper.isAppInstalled(packageName)) {
+                    helper.stopLocalVpn();
+                    helper.openApp(packageName);
+                    helper.closeApp();
+                }
+            }
+            super.onStart();
+        }
+
+        @Override
+        protected void onPause() {
+            Log.i(helper.TAG, "onPause");
+            super.onPause();
+        }
+
+        @Override
+        protected void onStop() {
+            Log.i(helper.TAG, "onStop");
+            super.onStop();
+        }
+
+        @Override
+        protected void onDestroy() {
+            Log.i(helper.TAG, "OnDestory");
+            if (installReceiver != null) {
+                try {
+                    unregisterReceiver(installReceiver);
+                    installReceiver = null;
+                    Log.i("Kritika", "✅ InstallReceiver unregistered successfully");
+                } catch (IllegalArgumentException e) {
+                    Log.w("Kritika", "⚠️ Receiver already unregistered");
+                }
+            }
+            stopLocalVpn();
+            super.onDestroy();
+        }
 
 
 

@@ -12,24 +12,30 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class LocalVpnService extends VpnService implements Runnable {
 
-    private static final String TAG = "Kritika";
     private Thread vpnThread;
     private ParcelFileDescriptor vpnInterface;
     private boolean running = false;
+    private static final Set<String> BLOCKED_IPS = new HashSet<>(Collections.singletonList("10.215.173.2"));
+    private Helper helper;
 
-    private static final String BLOCKED_HOST_IP = "10.215.173.2";
+
+
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        //Log.d(TAG, "VPN:onStartCommand");
+        helper = new Helper(this);
+        helper.show( "VPN:onStartCommand");
         if (vpnThread != null) {
-            //Log.d(TAG, "VPN already running");
+            helper.show( "VPN already running");
             return START_STICKY;
         }
-
         vpnThread = new Thread(this, "LocalVpnThread");
         vpnThread.start();
         return START_STICKY;
@@ -50,44 +56,46 @@ public class LocalVpnService extends VpnService implements Runnable {
     @Override
     public void run() {
         try {
+
             Builder builder = new Builder();
             builder.setSession("LocalVPN");
             builder.addAddress("10.0.0.2", 32);
             builder.addDnsServer("8.8.8.8");
             builder.addRoute("0.0.0.0", 0);
+
+            // allow application use normal internet connection
+            builder.addDisallowedApplication("com.android.chrome");
+            // end
+
             vpnInterface = builder.establish();
-
-            //Log.d(TAG, "VPN started successfully.");
-
-            running = true;
-
-            FileInputStream in = new FileInputStream(vpnInterface.getFileDescriptor());
-            FileOutputStream out = new FileOutputStream(vpnInterface.getFileDescriptor());
-
-            ByteBuffer packet = ByteBuffer.allocate(32767);
-
-            while (running) {
-                int length = in.read(packet.array());
-                if (length > 0) {
-                    int dest1 = packet.get(16) & 0xFF;
-                    int dest2 = packet.get(17) & 0xFF;
-                    int dest3 = packet.get(18) & 0xFF;
-                    int dest4 = packet.get(19) & 0xFF;
-                    String destIp = dest1 + "." + dest2 + "." + dest3 + "." + dest4;
-
-                    if (destIp.equals(BLOCKED_HOST_IP)) {
-                        //Log.i(TAG, "Blocked packet to " + destIp);
-                    } else {
-                        //Log.i(TAG, "Non packet to " + destIp);
-                        // Normally you'd forward it using a real VPN tunnel, but for testing:
-                        // out.write(packet.array(), 0, length);
-                    }
-                }
-                packet.clear();
-            }
+            // block ip
+//            FileInputStream in = new FileInputStream(vpnInterface.getFileDescriptor());
+//            FileOutputStream out = new FileOutputStream(vpnInterface.getFileDescriptor());
+//            ByteBuffer packet = ByteBuffer.allocate(32767);
+//
+//            while (running) {
+//                int length = in.read(packet.array());
+//                if (length > 0) {
+//                    int dest1 = packet.get(16) & 0xFF;
+//                    int dest2 = packet.get(17) & 0xFF;
+//                    int dest3 = packet.get(18) & 0xFF;
+//                    int dest4 = packet.get(19) & 0xFF;
+//                    String destIp = dest1 + "." + dest2 + "." + dest3 + "." + dest4;
+//                    if (BLOCKED_IPS.contains(destIp)) {
+//                        helper.show( "Blocked packet to " + destIp);
+//                        continue;
+//                    }
+//                    out.write(packet.array(), 0, length);
+//                }
+//                packet.clear();
+//            }
+            // end block ip
 
         } catch (Exception e) {
-            Log.e(TAG, "Error starting VPN: " + e.getMessage(), e);
+            String errorDetails = Log.getStackTraceString(e);
+            helper.show("Error starting VPN:\n" + errorDetails);
         }
     }
+
+
 }
